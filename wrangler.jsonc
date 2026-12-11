@@ -1,0 +1,7 @@
+{
+  "name":"bulk-image-online",
+  "main":"worker.mjs",
+  "compatibility_date":"2026-06-01",
+  "workers_dev":true,
+  "ai":{"binding":"AI"}
+}
