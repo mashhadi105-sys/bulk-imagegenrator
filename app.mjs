@@ -7,6 +7,16 @@ const strings={
 };
 Object.assign(strings.ur,{modeLabel:'جنریشن کا طریقہ',onlineOption:'آن لائن',localOption:'فون پر',cloudNote:'آن لائن موڈ میں پرامپٹ Cloudflare کو بھیجا جاتا ہے۔ فون پر ماڈل ڈاؤنلوڈ نہیں ہوتا۔',addressLabel:'اپنے Cloudflare Worker کا لنک',passLabel:'ایپ کا ذاتی پاس ورڈ',sending:'سرور تصویر بنا رہا ہے',ENDPOINT:'اپنے Worker کا HTTPS workers.dev لنک درج کریں۔',PASSWORD:'Worker کے لیے مقرر کردہ ایپ پاس ورڈ درج کریں۔',PROMPT:'پرامپٹ 1 سے 2048 حروف تک رکھیں۔',SETUP:'Worker میں AI binding اور APP_PASSWORD سیٹ کریں۔',LIMIT:'سرور کی حد یا گنجائش پوری ہوگئی۔ بعد میں دوبارہ کوشش کریں۔',SERVICE:'آن لائن سروس نے تصویر فراہم نہیں کی۔ Worker کے لاگز چیک کریں۔',NETWORK:'Worker سے رابطہ نہیں ہوا۔ لنک، انٹرنیٹ اور اجازت یافتہ ویب سائٹ چیک کریں۔'});
 Object.assign(strings.en,{modeLabel:'Generation mode',onlineOption:'Online',localOption:'On device',cloudNote:'Online mode sends your prompt to Cloudflare. No model download on your phone.',addressLabel:'Your Cloudflare Worker URL',passLabel:'Private app password',sending:'Generating on the server',ENDPOINT:'Enter your HTTPS workers.dev URL.',PASSWORD:'Enter the app password configured on the Worker.',PROMPT:'Use a prompt between 1 and 2048 characters.',SETUP:'Configure AI binding and APP_PASSWORD on your Worker.',LIMIT:'Server quota or capacity reached. Retry later.',SERVICE:'The online service did not return an image. Check Worker logs.',NETWORK:'Cannot reach the Worker. Check the URL, connection and allowed site.'});
+Object.assign(strings.ur,{ratioLabel:'تصویر کا تناسب',qualityLabel:'ریزولوشن',standard:'معیاری',high:'زیادہ تفصیل',noTextLabel:'تصویر میں تحریر اور نقشے کے لیبل سے گریز',UPDATE_WORKER:'Cloudflare میں v0.3 کا worker.mjs لگائیں۔',WRONG_RATIO:'سرور سے مختلف تناسب کی تصویر ملی۔ دوبارہ کوشش کریں۔'});
+Object.assign(strings.en,{ratioLabel:'Aspect ratio',qualityLabel:'Resolution',standard:'Standard',high:'Higher detail',noTextLabel:'Ask for no lettering or map labels',UPDATE_WORKER:'Deploy the v0.3 worker.mjs to Cloudflare.',WRONG_RATIO:'The server returned a different aspect ratio. Retry.'});
+for(const [key,fallback] of [['ratio','16:9'],['quality','high']]){
+  const select=$(key);
+  select.value=localStorage.getItem('bis-'+key)||fallback;
+  if(!select.value)select.value=fallback;
+  select.onchange=()=>localStorage.setItem('bis-'+key,select.value);
+}
+$('noText').checked=localStorage.getItem('bis-noText')==='true';
+$('noText').onchange=()=>localStorage.setItem('bis-noText',String($('noText').checked));
 $('mode').value=localStorage.getItem('bis-mode')==='local'?'local':'online';
 $('endpoint').value=localStorage.getItem('bis-endpoint')||'';
 $('endpoint').onchange=()=>localStorage.setItem('bis-endpoint',$('endpoint').value.trim());
@@ -25,9 +35,9 @@ function notify(k='',d=''){progress=k;detail=d;$('notice').textContent=[t(k),d].
 function link(blob,name){const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function element(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
 function draw(){
-  for(const id of ['modeLabel','onlineOption','localOption','cloudNote','addressLabel','passLabel'])$(id).textContent=t(id);
+  for(const id of ['modeLabel','onlineOption','localOption','cloudNote','addressLabel','passLabel','ratioLabel','qualityLabel','standard','high','noTextLabel'])$(id).textContent=t(id);
   $('onlineSettings').hidden=!online();$('localSettings').hidden=online();
-  for(const id of ['mode','endpoint','password'])$(id).disabled=busy;
+  for(const id of ['mode','endpoint','password','ratio','quality','noText'])$(id).disabled=busy;
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ur'?'rtl':'ltr';$('lang').value=lang;
   for(const id of ['testTitle','details','check','promptLabel','add','run','failed','pause','zip'])$(id).textContent=t(id);
   $('add').disabled=$('run').disabled=$('failed').disabled=$('zip').disabled=busy;$('pause').disabled=!busy||stop;
@@ -67,7 +77,7 @@ async function start(items){
     for(const s of items){
       if(stop)break;
       s.state='working';s.reason='';await save(s);draw();const begin=performance.now();
-      try{if(online())notify('sending',filename(s));const result=online()?await onlineImage($('endpoint').value,$('password').value,s.prompt.trim()):await (await import('./engine.mjs')).generate(s.prompt.trim(),notify);if(s.image)s.candidate=result;else s.image=result;s.state='done';s.seconds=Math.round((performance.now()-begin)/1000);notify('done',filename(s))}
+      try{if(online())notify('sending',filename(s));const result=online()?await onlineImage($('endpoint').value,$('password').value,s.prompt.trim(),{ratio:$('ratio').value,quality:$('quality').value,noText:$('noText').checked}):await (await import('./engine.mjs')).generate(s.prompt.trim(),notify);if(s.image)s.candidate=result;else s.image=result;s.state='done';s.seconds=Math.round((performance.now()-begin)/1000);notify('done',filename(s))}
       catch(e){s.state='error';s.reason=e.message;notify('err',t(e.message));stop=true}
       await save(s);draw();
     }
