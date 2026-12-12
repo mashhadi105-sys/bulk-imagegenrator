@@ -1,13 +1,250 @@
-<!doctype html><html lang="ur" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bulk Image Studio</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:#192e2c;font:16px/1.65 system-ui,sans-serif}main,header{max-width:760px;margin:auto;padding:18px}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #b6c3ba}h1{font:600 clamp(23px,5vw,38px) Georgia,serif;margin:0}h2{font-size:1.12rem;margin:0 0 8px}section,article{background:#fffdfa;border:1px solid #d5dcd4;border-radius:14px;padding:18px;margin:12px 0}button,select,a.action{font:inherit;padding:7px 15px;border-radius:8px;background:#e7eee6;color:#193e37;border:1px solid #bccbc0;cursor:pointer;text-decoration:none}button.primary{background:#185449;color:white}button:disabled{opacity:.55;cursor:default}textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #97aca1;font:inherit;resize:vertical}img{width:min(100%,320px);height:auto;display:block;border-radius:8px;margin:8px 0}p{margin:6px 0 12px}.row{margin:8px 0}small{display:block;overflow-wrap:anywhere}a{color:#185449}#notice{position:sticky;bottom:0;background:#e2ece5;border-radius:8px;padding:7px 10px;overflow-wrap:anywhere}#notice:empty{display:none}
-input{width:100%;padding:9px;font:inherit;border:1px solid #97aca1;border-radius:8px} [hidden]{display:none!important}</style>
-<header><h1 dir="ltr">Bulk Image Studio</h1><select id="lang" aria-label="Language"><option value="ur">اردو</option><option value="en">English</option></select></header>
-<main><section><label for="mode" id="modeLabel"></label> <select id="mode"><option value="online" id="onlineOption"></option><option value="local" id="localOption"></option></select>
-<div id="onlineSettings"><p id="cloudNote"></p>
-<div class="row"><label for="ratio" id="ratioLabel"></label><select dir="ltr" id="ratio"><option>16:9</option><option>9:16</option><option>4:5</option><option>1:1</option></select>
-<label for="quality" id="qualityLabel"></label><select id="quality"><option value="standard" id="standard"></option><option value="high" id="high"></option></select></div>
-<label><input style="width:auto" type="checkbox" id="noText"> <span id="noTextLabel"></span></label><label for="endpoint" id="addressLabel"></label><input type="url" id="endpoint" dir="ltr" placeholder="https://bulk-image-online.…workers.dev"><label for="password" id="passLabel"></label><input type="password" dir="ltr" id="password" autocomplete="off"></div></section><section id="localSettings"><h2 id="testTitle"></h2><p id="details"></p><div class="row"><button id="check"></button><a href="./MODEL-LICENSE.md">Stability AI Community License</a></div><small id="device" aria-live="polite"></small></section>
-<section><h2><label id="promptLabel" for="entry"></label></h2><textarea id="entry" dir="auto" rows="4"></textarea><button id="add"></button></section>
-<div class="row"><button class="primary" id="run"></button><button id="failed"></button><button id="pause"></button><button id="zip"></button></div><div id="list"></div><p role="status" id="notice"></p></main><script type="module" src="./app.mjs"></script></html>
+<!doctype html>
+<html lang="ur" dir="rtl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Bulk Image Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f3ed;
+      color: #192e2c;
+      font:
+        16px/1.65 system-ui,
+        sans-serif;
+    }
+    main,
+    header {
+      max-width: 760px;
+      margin: auto;
+      padding: 18px;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      border-bottom: 1px solid #b6c3ba;
+    }
+    h1 {
+      font:
+        600 clamp(23px, 5vw, 38px) Georgia,
+        serif;
+      margin: 0;
+    }
+    h2 {
+      font-size: 1.12rem;
+      margin: 0 0 8px;
+    }
+    section,
+    article {
+      background: #fffdfa;
+      border: 1px solid #d5dcd4;
+      border-radius: 14px;
+      padding: 18px;
+      margin: 12px 0;
+    }
+    button,
+    select,
+    a.action {
+      font: inherit;
+      padding: 7px 15px;
+      border-radius: 8px;
+      background: #e7eee6;
+      color: #193e37;
+      border: 1px solid #bccbc0;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button.primary {
+      background: #185449;
+      color: white;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #97aca1;
+      font: inherit;
+      resize: vertical;
+    }
+    img {
+      width: min(100%, 320px);
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      margin: 8px 0;
+    }
+    p {
+      margin: 6px 0 12px;
+    }
+    .row {
+      margin: 8px 0;
+    }
+    small {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+    a {
+      color: #185449;
+    }
+    #notice {
+      position: sticky;
+      bottom: 0;
+      background: #e2ece5;
+      border-radius: 8px;
+      padding: 7px 10px;
+      overflow-wrap: anywhere;
+    }
+    #notice:empty {
+      display: none;
+    }
+    input {
+      width: 100%;
+      padding: 9px;
+      font: inherit;
+      border: 1px solid #97aca1;
+      border-radius: 8px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    article button {
+      margin: 4px;
+    }
+    article img,
+    dialog canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    dialog {
+      width: min(95vw, 920px);
+      border: none;
+      border-radius: 12px;
+      max-height: 94dvh;
+    }
+    dialog::backdrop {
+      background: #132523aa;
+    }
+    dialog canvas {
+      cursor: crosshair;
+      max-width: 100%;
+    }
+    button.danger {
+      color: #982915;
+      background: #fff3ed;
+      border-color: #e5b8aa;
+    }
+    label {
+      display: block;
+    }
+    input[type="checkbox"] {
+      width: auto;
+    }
+    #atlasHint {
+      color: #476361;
+    }
+  </style>
+  <header>
+    <h1 dir="ltr">Bulk Image Studio 0.4</h1>
+    <select id="lang" aria-label="Language">
+      <option value="ur">اردو</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+  <main>
+    <section>
+      <label for="mode" id="modeLabel"></label>
+      <select id="mode">
+        <option value="online" id="onlineOption"></option>
+        <option value="local" id="localOption"></option>
+      </select>
+      <div id="onlineSettings">
+        <p id="cloudNote"></p>
+        <div class="row">
+          <label for="ratio" id="ratioLabel"></label
+          ><select dir="ltr" id="ratio">
+            <option>16:9</option>
+            <option>9:16</option>
+            <option>4:5</option>
+            <option>1:1</option>
+          </select>
+          <label for="quality" id="qualityLabel"></label
+          ><select id="quality">
+            <option value="standard" id="standard"></option>
+            <option value="high" id="high"></option>
+          </select>
+        </div>
+        <label
+          ><input style="width: auto" type="checkbox" id="noText" />
+          <span id="noTextLabel"></span></label
+        ><label
+          ><input type="checkbox" id="atlas" /> <span id="atlasLabel"></span
+        ></label>
+        <small id="atlasHint"></small>
+        <label
+          ><input type="checkbox" id="clarity" /> <span id="clarityLabel"></span
+        ></label>
+        <label for="endpoint" id="addressLabel"></label
+        ><input
+          type="url"
+          id="endpoint"
+          dir="ltr"
+          placeholder="https://bulk-image-online.…workers.dev"
+        /><label for="password" id="passLabel"></label
+        ><input type="password" dir="ltr" id="password" autocomplete="off" />
+      </div>
+    </section>
+    <section id="localSettings">
+      <h2 id="testTitle"></h2>
+      <p id="details"></p>
+      <div class="row">
+        <button id="check"></button
+        ><a href="./MODEL-LICENSE.md">Stability AI Community License</a>
+      </div>
+      <small id="device" aria-live="polite"></small>
+    </section>
+    <section>
+      <h2><label id="promptLabel" for="entry"></label></h2>
+      <textarea id="entry" dir="auto" rows="4"></textarea
+      ><button id="add"></button>
+    </section>
+    <div class="row">
+      <button class="primary" id="run"></button><button id="failed"></button
+      ><button id="pause"></button><button id="zip"></button>
+    </div>
+    <div id="list"></div>
+    <p role="status" id="notice"></p>
+  </main>
+  <dialog id="editor">
+    <h2 id="labelTitle"></h2>
+    <p id="placeHint"></p>
+    <input
+      id="caption"
+      dir="auto"
+      maxlength="52"
+      aria-labelledby="labelTitle"
+    />
+    <div class="row">
+      <button id="newLabel"></button><button id="removeLabel"></button>
+    </div>
+    <canvas id="map"></canvas>
+    <div class="row">
+      <button class="primary" id="apply"></button><button id="cancel"></button>
+    </div>
+  </dialog>
+  <script type="module" src="./app.mjs?v=04"></script>
+</html>
